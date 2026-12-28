@@ -1,0 +1,12 @@
+[package]
+name = "csc-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Second-Class Disjoint Syntactic Access-Path Borrow Checker & Region/Brand Verifier."
+
+[dependencies]
+csc-core = { path = "../csc-core" }
+
+[lints]
+workspace = true
