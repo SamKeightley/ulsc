@@ -1,78 +1,66 @@
-//! `csc` CLI demonstration binary exercising `csc-core`, `csc-infer`, `csc-verify`, and `csc-lens`.
+//! `csc` CLI exercising Dual-Decision Switching (`portable_baseline` vs `bare_metal_roofline`),
+//! 4-Skin Diagnostics (`.bck`, `.dek`, `.pyk`, `.rsk`), `.csci` Markov Cones, and C23 Codegen.
 
 #![forbid(unsafe_code)]
 
-use std::collections::{BTreeMap, BTreeSet};
-use csc_core::{BcastArtifact, Cap, CscArena, CscNode, NodeFlags, Opcode, Origin, Stratum, TriviaSidecar, WordInterner};
-use csc_infer::{infer_function_semantics, BindingFacts};
-use csc_lens::{render_infer_diagnostic, SkinId};
+use std::collections::BTreeSet;
+use csc_codegen_c23::{emit_error_signature_c23, emit_pool_handle_prelude_c23};
+use csc_core::{HeaderGeometryPolicy, PolicySwitches, WordInterner};
+use csc_lens::{emit_markov_cone_csci, FunctionContractSummary, SchemaFieldDecl};
+use csc_verify::QfLiaSliceBoundsCtx;
 
 fn main() {
     let mut symbols = WordInterner::default();
-    let s_fn = symbols.intern("IngestPacketBatch");
-    let s_raw = symbols.intern("raw_stream");
-    let s_tel = symbols.intern("telemetry");
-    let s_batch = symbols.intern("packet_batch");
-    let s_hdr = symbols.intern("frame_header");
-    let s_eff = symbols.intern("ParseAbort");
+    let s_fn = symbols.intern("extract_and_account");
+    let s_sch = symbols.intern("PacketNode");
+    let f_len = symbols.intern("payload_len");
+    let f_hop = symbols.intern("next_hop");
+    let f_cold1 = symbols.intern("debug_trace_tag");
+    let f_cold2 = symbols.intern("audit_created_ns");
+    let s_eff = symbols.intern("Telemetry");
+    let s_buf = symbols.intern("buf");
 
-    let mut facts = BTreeMap::new();
-    facts.insert(s_raw, BindingFacts {
-        sym: s_raw, is_param: true, is_scalar: false, allocated_fresh: false,
-        alloc_loop_depth: 0, max_use_loop_depth: 1, used_across_loop_backedge: true,
-        read_count: 2, mutated: false, returned: false, stored_into: None,
-        promoted_copy_on_store: false, explicit_cap: None,
-    });
-    facts.insert(s_tel, BindingFacts {
-        sym: s_tel, is_param: true, is_scalar: false, allocated_fresh: false,
-        alloc_loop_depth: 0, max_use_loop_depth: 1, used_across_loop_backedge: true,
-        read_count: 1, mutated: true, returned: false, stored_into: None,
-        promoted_copy_on_store: false, explicit_cap: None,
-    });
-    facts.insert(s_batch, BindingFacts {
-        sym: s_batch, is_param: false, is_scalar: false, allocated_fresh: true,
-        alloc_loop_depth: 0, max_use_loop_depth: 1, used_across_loop_backedge: true,
-        read_count: 2, mutated: true, returned: true, stored_into: None,
-        promoted_copy_on_store: false, explicit_cap: None,
-    });
-    facts.insert(s_hdr, BindingFacts {
-        sym: s_hdr, is_param: false, is_scalar: false, allocated_fresh: true,
-        alloc_loop_depth: 1, max_use_loop_depth: 1, used_across_loop_backedge: false,
-        read_count: 1, mutated: false, returned: false, stored_into: Some(s_batch),
-        promoted_copy_on_store: false, // trigger RegionEscape demo!
-        explicit_cap: None,
-    });
-
-    let report = infer_function_semantics(&facts, &BTreeSet::from([s_eff]));
-    println!("Canonical Function WordVec: {:?}", symbols.resolve(s_fn).words);
-    for d in &report.diagnostics {
-        println!("{}", render_infer_diagnostic(d, SkinId::DekBrace, &symbols));
-        println!("{}", render_infer_diagnostic(d, SkinId::PykIndent, &symbols));
-        println!("{}", render_infer_diagnostic(d, SkinId::RskSystems, &symbols));
-    }
-
-    let mut arena = CscArena::with_capacity(2);
-    let n0 = arena.push_node(CscNode {
-        opcode: Opcode::Param,
-        flags: NodeFlags::pack(Cap::Val, Stratum::S0FrameLocal, Origin::Inferred, true),
-        type_id: 1,
-        in_a: 0,
-        in_b: 0,
-        in_c: 0,
-    });
-    let _ = arena.push_node(CscNode {
-        opcode: Opcode::ReturnVal,
-        flags: NodeFlags::pack(Cap::Iso, Stratum::S1CallerDps, Origin::Inferred, true),
-        type_id: 2,
-        in_a: n0.0,
-        in_b: 0,
-        in_c: 0,
-    });
-
-    let artifact = BcastArtifact::encode(&arena, &symbols, &TriviaSidecar::default(), &[s_eff]);
-    println!(
-        "Encoded BCAST ({} bytes) | Plane-0 Semantic Root: {}",
-        artifact.wire_bytes.len(),
-        artifact.digests.semantic_root_hash.to_hex()
+    // 1. Demonstrate `.csci` Markov Cone Slicing (prunes 2 cold fields, expands `using [Telemetry]`)
+    let cone = emit_markov_cone_csci(
+        &FunctionContractSummary {
+            fn_name: s_fn,
+            schema_name: s_sch,
+            all_schema_fields: vec![
+                SchemaFieldDecl { name: f_len, ty_repr: "u32".to_owned() },
+                SchemaFieldDecl { name: f_hop, ty_repr: "Handle[PacketNode @G]".to_owned() },
+                SchemaFieldDecl { name: f_cold1, ty_repr: "u64".to_owned() },
+                SchemaFieldDecl { name: f_cold2, ty_repr: "u64".to_owned() },
+            ],
+            accessed_fields: BTreeSet::from([f_len, f_hop]),
+            inferred_effects: vec![s_eff],
+            header_policy: HeaderGeometryPolicy::Line1ContractSpine,
+        },
+        &symbols,
     );
+    println!("{cone}
+");
+
+    // 2. Demonstrate QF_LIA Difference-Bound Dominator Elision
+    let mut qf = QfLiaSliceBoundsCtx::default();
+    qf.record_must_len_ge(s_buf, 8);
+    println!(
+        "QF_LIA Bounds Elision (after `must buf.len >= 8`): u32_le(0)={}, u16_le(4)={}, u32_le(6)={}
+",
+        qf.can_elide_bounds_check(s_buf, 0, 4),
+        qf.can_elide_bounds_check(s_buf, 4, 2),
+        qf.can_elide_bounds_check(s_buf, 6, 4),
+    );
+
+    // 3. Demonstrate Dual-Decision Switch Lowering (Side A Baseline vs Side B Roofline)
+    let baseline = PolicySwitches::portable_baseline();
+    let roofline = PolicySwitches::bare_metal_roofline();
+
+    println!("--- Side A: Portable Baseline C23 Lowering ---");
+    println!("{}", emit_pool_handle_prelude_c23("PacketNode", baseline.handles));
+    println!("{}
+", emit_error_signature_c23("extract_and_account", "uint32_t", "WireErr", "const uint8_t* restrict buf, size_t len", &baseline));
+
+    println!("--- Side B: Bare-Metal Roofline C23 Lowering ---");
+    println!("{}", emit_pool_handle_prelude_c23("PacketNode", roofline.handles));
+    println!("{}", emit_error_signature_c23("extract_and_account", "uint32_t", "WireErr", "const uint8_t* restrict buf, size_t len", &roofline));
 }

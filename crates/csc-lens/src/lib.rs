@@ -1,13 +1,16 @@
-//! Bidirectional Skin Projection & Skin-Parameterized Diagnostic Renderer (`csc-lens`).
+//! Milestone 2: 4-Skin Bidirectional Lens Engine & `.csci` Markov Cone Slicer (`csc-lens` v0.2).
 
 #![forbid(unsafe_code)]
 
-use csc_core::{CasingStyle, SymId, WordInterner};
+use std::collections::BTreeSet;
+use csc_core::{CasingStyle, HeaderGeometryPolicy, SymId, WordInterner};
 use csc_infer::InferDiag;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SkinId {
-    /// Flagship C#-ergonomic / Clean Brace skin (`.dek`)
+    /// Strict k=1 LL(1) Clean C-Brace (`.bck` Freeze 0.1/0.2: `[T]`, `:=`, `<-`, `@label`, zero `;`)
+    BckCleanLl1,
+    /// Flagship C#-ergonomic / `<T>` Brace skin (`.dek`)
     DekBrace,
     /// Pythonic significant-indentation skin (`.pyk`)
     PykIndent,
@@ -15,63 +18,96 @@ pub enum SkinId {
     RskSystems,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ViewMode {
-    /// Default human editing view: hides compiler-inferred capabilities & strata (`Origin::Inferred`).
     LogicClean,
-    /// Physics & verification overlay: renders inferred capabilities, `S0..S3` strata, and `consume` inlays.
     AuditOverlay,
+}
+
+/// Schema definition summary for `MinEntropyConeSlice` (`.csci`) pruning.
+#[derive(Debug, Clone)]
+pub struct SchemaFieldDecl {
+    pub name: SymId,
+    pub ty_repr: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct FunctionContractSummary {
+    pub fn_name: SymId,
+    pub schema_name: SymId,
+    pub all_schema_fields: Vec<SchemaFieldDecl>,
+    pub accessed_fields: BTreeSet<SymId>,
+    pub inferred_effects: Vec<SymId>,
+    pub header_policy: HeaderGeometryPolicy,
+}
+
+/// Implements `MinEntropyConeSlice`:
+/// 1. Prunes unread sibling schema fields (`pick` dataflow auto-slicing).
+/// 2. Always expands inferred per-function `using [...]` effects even when source uses module ceilings.
+#[must_use]
+pub fn emit_markov_cone_csci(summary: &FunctionContractSummary, symbols: &WordInterner) -> String {
+    let fn_s = symbols.resolve(summary.fn_name).format(CasingStyle::SnakeCase);
+    let sch_s = symbols.resolve(summary.schema_name).format(CasingStyle::PascalCase);
+
+    let kept_fields: Vec<String> = summary
+        .all_schema_fields
+        .iter()
+        .filter(|f| summary.accessed_fields.contains(&f.name))
+        .map(|f| format!("{} : {}", symbols.resolve(f.name).format(CasingStyle::SnakeCase), f.ty_repr))
+        .collect();
+    let pruned_cnt = summary.all_schema_fields.len().saturating_sub(kept_fields.len());
+
+    let eff_list: Vec<String> = summary
+        .inferred_effects
+        .iter()
+        .map(|&e| symbols.resolve(e).format(CasingStyle::PascalCase))
+        .collect();
+
+    format!(
+        "// .csci Markov Cone (pruned {pruned_cnt} cold fields)
+schema {sch_s}[@G] {{ {} }}
+pub fn {fn_s}(...) using [{}]",
+        kept_fields.join(", "),
+        eff_list.join(", ")
+    )
 }
 
 #[must_use]
 pub fn render_infer_diagnostic(diag: &InferDiag, skin: SkinId, symbols: &WordInterner) -> String {
     match diag {
-        InferDiag::InferredRegionEscape {
-            temp_sym,
-            escaping_container,
-        } => {
+        InferDiag::InferredRegionEscape { temp_sym, escaping_container } => {
             let temp_wv = symbols.resolve(*temp_sym);
             let cont_wv = symbols.resolve(*escaping_container);
-            let promote_id = WordInterner::default();
-            let _ = promote_id;
             match skin {
+                SkinId::BckCleanLl1 => format!(
+                    "[CSC-E014 RegionEscape (.bck)] S0 loop-scratch `{}` cannot escape into `iso` `{}`.
+  -> Fix-It: `{}.extract_payload_iso()`",
+                    temp_wv.format(CasingStyle::SnakeCase),
+                    cont_wv.format(CasingStyle::SnakeCase),
+                    temp_wv.format(CasingStyle::SnakeCase),
+                ),
                 SkinId::DekBrace => format!(
-                    "[CSC-E014 RegionEscape (.dek)] Loop-temporary `{}` (auto-placed in S0 scratch) cannot escape into returning `Iso` container `{}`.
-  -> Fix-It: Call `{}.ExtractPayloadIso()` before storing.",
+                    "[CSC-E014 RegionEscape (.dek)] Loop-temporary `{}` (S0 scratch) cannot escape into `Iso` `{}`.
+  -> Fix-It: `{}.ExtractPayloadIso()`",
                     temp_wv.format(CasingStyle::CamelCase),
                     cont_wv.format(CasingStyle::CamelCase),
                     temp_wv.format(CasingStyle::CamelCase),
                 ),
                 SkinId::PykIndent => format!(
-                    "[CSC-E014 RegionEscape (.pyk)] Loop-temporary `{}` (auto-placed in S0 scratch) cannot escape into returning `iso` container `{}`.
-  -> Fix-It: Call `{}.extract_payload_iso()` before storing.",
+                    "[CSC-E014 RegionEscape (.pyk)] Loop-temporary `{}` (S0 scratch) cannot escape into `iso` `{}`.
+  -> Fix-It: `{}.extract_payload_iso()`",
                     temp_wv.format(CasingStyle::SnakeCase),
                     cont_wv.format(CasingStyle::SnakeCase),
                     temp_wv.format(CasingStyle::SnakeCase),
                 ),
                 SkinId::RskSystems => format!(
-                    "[CSC-E014 RegionEscape (.rsk)] `{}` lives in loop-rewound S0 scratch and cannot escape into `iso` binding `{}`.
-  -> Fix-It: Use `{}.extract_payload_iso()`.",
+                    "[CSC-E014 RegionEscape (.rsk)] `{}` lives in S0 scratch and cannot escape into `iso` `{}`.
+  -> Fix-It: `{}.extract_payload_iso()`",
                     temp_wv.format(CasingStyle::SnakeCase),
                     cont_wv.format(CasingStyle::SnakeCase),
                     temp_wv.format(CasingStyle::SnakeCase),
                 ),
             }
         }
-    }
-}
-
-#[must_use]
-pub fn format_symbol_for_role(sym: SymId, is_type_or_fn_dek: bool, skin: SkinId, symbols: &WordInterner) -> String {
-    let wv = symbols.resolve(sym);
-    match skin {
-        SkinId::DekBrace => {
-            if is_type_or_fn_dek {
-                wv.format(CasingStyle::PascalCase)
-            } else {
-                wv.format(CasingStyle::CamelCase)
-            }
-        }
-        SkinId::PykIndent | SkinId::RskSystems => wv.format(CasingStyle::SnakeCase),
     }
 }

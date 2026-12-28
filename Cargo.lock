@@ -4,8 +4,9 @@ version = 4
 
 [[package]]
 name = "csc-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "csc-codegen-c23",
  "csc-core",
  "csc-infer",
  "csc-lens",
@@ -13,19 +14,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "csc-codegen-c23"
+version = "0.2.0"
+dependencies = [
+ "csc-core",
+ "csc-verify",
+]
+
+[[package]]
 name = "csc-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "csc-infer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "csc-core",
 ]
 
 [[package]]
 name = "csc-lens"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "csc-core",
  "csc-infer",
@@ -33,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "csc-verify"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "csc-core",
 ]

@@ -1,4 +1,6 @@
-//! Disjoint Syntactic Access-Path Exclusivity & Second-Class Projection Verifier (`csc-verify`).
+//! Modular Safety Verifier (`csc-verify` v0.2):
+//! 1. Pairwise Disjoint Syntactic Access-Path Checker (`in`/`inout` & `val`/`mut`/`iso`).
+//! 2. `QF_LIA` Difference-Bound Dominator Solver for `MustGuard` Bounds-Check Elision.
 
 #![forbid(unsafe_code)]
 
@@ -46,8 +48,6 @@ pub struct AliasConflict {
     pub root: SymId,
 }
 
-/// Checks pairwise disjointness of `Mut` (`inout`) and `Iso` projections in O(A^2 * D) time
-/// with zero lifetime annotations (`'a`) and zero control-flow loan graphs!
 pub fn check_call_disjointness(args: &[CallArgProjection]) -> Result<(), AliasConflict> {
     for i in 0..args.len() {
         for j in (i + 1)..args.len() {
@@ -56,15 +56,52 @@ pub fn check_call_disjointness(args: &[CallArgProjection]) -> Result<(), AliasCo
             if exclusive_i || exclusive_j {
                 if let (Some(pi), Some(pj)) = (&args[i].path, &args[j].path) {
                     if pi.overlaps(pj) {
-                        return Err(AliasConflict {
-                            arg_i: i,
-                            arg_j: j,
-                            root: pi.root,
-                        });
+                        return Err(AliasConflict { arg_i: i, arg_j: j, root: pi.root });
                     }
                 }
             }
         }
     }
     Ok(())
+}
+
+/// Linear slice-length lower-bound context (`len(slice_sym) >= min_proven_bytes`).
+/// Discharges `read_u32_le(off)` whenever `off + width <= proven_min_len(slice)` in O(1) time!
+#[derive(Debug, Clone, Default)]
+pub struct QfLiaSliceBoundsCtx {
+    proven_min_len: std::collections::BTreeMap<SymId, u64>,
+}
+
+impl QfLiaSliceBoundsCtx {
+    /// Promotes `must slice.len >= k else fail ...` into the dominating lexical context.
+    pub fn record_must_len_ge(&mut self, slice_sym: SymId, min_bytes: u64) {
+        let entry = self.proven_min_len.entry(slice_sym).or_insert(0);
+        if min_bytes > *entry {
+            *entry = min_bytes;
+        }
+    }
+
+    /// Returns `true` if `offset + access_width <= slice.len` is statically guaranteed!
+    #[must_use]
+    pub fn can_elide_bounds_check(&self, slice_sym: SymId, offset: u64, access_width: u64) -> bool {
+        let Some(&proven) = self.proven_min_len.get(&slice_sym) else {
+            return false;
+        };
+        offset.checked_add(access_width).is_some_and(|need| need <= proven)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qf_lia_dominator_elides_header_reads() {
+        let mut ctx = QfLiaSliceBoundsCtx::default();
+        let buf = SymId(1);
+        ctx.record_must_len_ge(buf, 8);
+        assert!(ctx.can_elide_bounds_check(buf, 0, 4)); // u32_le(0) proven!
+        assert!(ctx.can_elide_bounds_check(buf, 4, 2)); // u16_le(4) proven!
+        assert!(!ctx.can_elide_bounds_check(buf, 6, 4)); // 6 + 4 > 8 -> keep runtime check!
+    }
 }

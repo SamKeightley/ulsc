@@ -3,13 +3,14 @@ name = "csc-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "CLI entrypoint for Canonical Semantic Core (`csc`)."
+description = "Unified CLI for Canonical Semantic Core (`csc`) with Dual-Policy Switching."
 
 [dependencies]
 csc-core = { path = "../csc-core" }
 csc-infer = { path = "../csc-infer" }
 csc-verify = { path = "../csc-verify" }
 csc-lens = { path = "../csc-lens" }
+csc-codegen-c23 = { path = "../csc-codegen-c23" }
 
 [lints]
 workspace = true
