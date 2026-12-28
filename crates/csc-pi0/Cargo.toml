@@ -1,0 +1,12 @@
+[package]
+name = "csc-pi0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stratum-0 Primordial Silicon Proof-Soup (Pi_0 / .psoup) upward CHAM condenser & 64-byte Pi0CondensedSummary capsule."
+
+[dependencies]
+csc-core = { path = "../csc-core" }
+
+[lints]
+workspace = true

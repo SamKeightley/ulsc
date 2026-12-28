@@ -10,6 +10,11 @@ use csc_lens::{emit_markov_cone_csci, FunctionContractSummary, SchemaFieldDecl};
 use csc_verify::QfLiaSliceBoundsCtx;
 
 fn main() {
+    let thunk = csc_codegen_native::build_sum_graph_hops_thunk().expect("Pi0 silicon verified");
+    println!("{}\n", csc_lens::render_skin_minus_one_asm(&thunk));
+    let elf_img = csc_codegen_native::emit_standalone_linux_elf64(&thunk.code_bytes);
+    println!("Direct Zero-Linker ELF64 Footprint: {} bytes (64B Pi0 capsule verified)\n", elf_img.len());
+
     let mut symbols = WordInterner::default();
     let s_fn = symbols.intern("extract_and_account");
     let s_sch = symbols.intern("PacketNode");

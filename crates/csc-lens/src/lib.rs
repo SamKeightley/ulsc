@@ -8,6 +8,8 @@ use csc_infer::InferDiag;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SkinId {
+    /// Skin `-1`: Direct Machine-Byte + Intel Assembly + `Pi_0` Silicon Physics Lens (`.s` / `.psoup`)
+    AsmIntelPi0,
     /// Strict k=1 LL(1) Clean C-Brace (`.bck` Freeze 0.1/0.2: `[T]`, `:=`, `<-`, `@label`, zero `;`)
     BckCleanLl1,
     /// Flagship C#-ergonomic / `<T>` Brace skin (`.dek`)
@@ -79,7 +81,7 @@ pub fn render_infer_diagnostic(diag: &InferDiag, skin: SkinId, symbols: &WordInt
             let temp_wv = symbols.resolve(*temp_sym);
             let cont_wv = symbols.resolve(*escaping_container);
             match skin {
-                SkinId::BckCleanLl1 => format!(
+                SkinId::AsmIntelPi0 | SkinId::BckCleanLl1 => format!(
                     "[CSC-E014 RegionEscape (.bck)] S0 loop-scratch `{}` cannot escape into `iso` `{}`.
   -> Fix-It: `{}.extract_payload_iso()`",
                     temp_wv.format(CasingStyle::SnakeCase),
@@ -110,4 +112,29 @@ pub fn render_infer_diagnostic(diag: &InferDiag, skin: SkinId, symbols: &WordInt
             }
         }
     }
+}
+
+
+/// Renders "Skin `-1`" (Glass-Elevator Assembly + 64-Byte `Pi0CondensedSummary` Physics Overlay).
+#[must_use]
+pub fn render_skin_minus_one_asm(thunk: &csc_codegen_native::NativeThunk) -> String {
+    let s = &thunk.pi0_summary;
+    let mut out = Vec::new();
+    out.push(format!(
+        "; === Skin -1 (Assembly & Pi_0 Silicon Capsule) for `{}` ===",
+        thunk.symbol_name
+    ));
+    out.push(format!(
+        "; CodeSize={}B | NominalWCET={} cyc | MaxFuelWindow={} cyc | PeakStack={}B | GPClobberMask=0x{:05x} | Flags=0x{:02x}",
+        thunk.code_bytes.len(),
+        s.nominal_wcet_cycles,
+        s.fuel_checkpoint_max_delta,
+        s.peak_stack_frame_bytes,
+        s.gp_clobber_mask,
+        s.assurance_flags
+    ));
+    for ln in &thunk.asm_lens_lines {
+        out.push(format!("  {ln}"));
+    }
+    out.join("\n")
 }

@@ -3,11 +3,12 @@ name = "csc-lens"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Bidirectional Multi-Skin Lenses (.dek, .pyk, .rsk, .csci) & Skin-Parameterized Diagnostics."
+description = "Bidirectional Multi-Skin Lenses (Skin -1 Asm/Pi0, .bck, .dek, .pyk, .rsk, .csci) & Diagnostics."
 
 [dependencies]
 csc-core = { path = "../csc-core" }
 csc-infer = { path = "../csc-infer" }
+csc-codegen-native = { path = "../csc-codegen-native" }
 
 [lints]
 workspace = true
