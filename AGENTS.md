@@ -54,5 +54,5 @@
 ## On-Demand Context Hub
 
 - **Rules & Skills Catalog:** [`.agents/INDEX.md`](./.agents/INDEX.md) *(read `INDEX.md` for installed core, stack, and domain packs)*
-- **Master Charter & Specs:** [`docs/specs/13-ulsc-master-charter-and-grammar.md`](./docs/specs/13-ulsc-master-charter-and-grammar.md) · [`docs/specs/`](./docs/specs/) · [`docs/research/`](./docs/research/)
+- **Master Charter, Specs & Library:** [`docs/specs/13-ulsc-master-charter-and-grammar.md`](./docs/specs/13-ulsc-master-charter-and-grammar.md) · [`docs/specs/`](./docs/specs/) · [`docs/research/`](./docs/research/) · [`library/README.md`](./library/README.md) · [`library/snippets/README.md`](./library/snippets/README.md)
 - **Project Docs:** [`docs/architecture.md`](./docs/architecture.md) · [`docs/assurance-ledger.md`](./docs/assurance-ledger.md) · [`docs/decisions/0001-ulsc-four-layer-unification-and-policy-switches.md`](./docs/decisions/0001-ulsc-four-layer-unification-and-policy-switches.md) · [`.github/pull_request_template.md`](./.github/pull_request_template.md)

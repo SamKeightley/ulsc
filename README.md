@@ -84,6 +84,7 @@ python3 scripts/ulsc_verifier_suite.py
 - **Core Specifications (`01`–`13`):** [`docs/specs/`](./docs/specs/) — Full progression from minimal orthogonal primitives (`01`), storage/VCS (`02`), multi-skin lowering (`03`), bidirectional lens laws (`04`), 3-plane `BCAST` hashing (`05`), transcompiler prototype (`06`), 5-pass capability/stratum inference (`07`), Rust workspace architecture (`08`), 7 bifurcated `PolicySwitches` (`09`), 4-skin lenses & `.ulsci` Markov cones (`10`), dual-mode C23 benchmarks (`11`), direct x86-64 / `ELF64` emission (`12`), to the **ULSC Master Charter & `.ulsc` EBNF Grammar (`13`)**.
 - **Research Monographs:** [`docs/research/`](./docs/research/) — Comparative compiler architecture audit, ISO C11/C23 CompCert `(BlockId, Offset)` provenance bridge, and Stratum-0 CHAM silicon proof-soup theory.
 - **Executable Milestone Suites:** [`prototypes/`](./prototypes/) & [`scripts/ulsc_verifier_suite.py`](./scripts/ulsc_verifier_suite.py).
+- **`New Language Dev` Research Library & Reference Snippets (`00`–`12`):** [`library/README.md`](./library/README.md) & [`library/snippets/README.md`](./library/snippets/README.md) (`python3 library/snippets/run_all_snippets.py`).
 
 ## License
 
