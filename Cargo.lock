@@ -3,64 +3,64 @@
 version = 4
 
 [[package]]
-name = "csc-cli"
-version = "0.3.0"
+name = "ulsc-cli"
+version = "1.0.0"
 dependencies = [
- "csc-codegen-c23",
- "csc-codegen-native",
- "csc-core",
- "csc-infer",
- "csc-lens",
- "csc-pi0",
- "csc-verify",
+ "ulsc-codegen-c23",
+ "ulsc-codegen-native",
+ "ulsc-condense",
+ "ulsc-core",
+ "ulsc-infer",
+ "ulsc-lens",
+ "ulsc-verify",
 ]
 
 [[package]]
-name = "csc-codegen-c23"
-version = "0.3.0"
+name = "ulsc-codegen-c23"
+version = "1.0.0"
 dependencies = [
- "csc-core",
- "csc-verify",
+ "ulsc-core",
+ "ulsc-verify",
 ]
 
 [[package]]
-name = "csc-codegen-native"
-version = "0.3.0"
+name = "ulsc-codegen-native"
+version = "1.0.0"
 dependencies = [
- "csc-core",
- "csc-pi0",
+ "ulsc-condense",
+ "ulsc-core",
 ]
 
 [[package]]
-name = "csc-core"
-version = "0.3.0"
-
-[[package]]
-name = "csc-infer"
-version = "0.3.0"
+name = "ulsc-condense"
+version = "1.0.0"
 dependencies = [
- "csc-core",
+ "ulsc-core",
 ]
 
 [[package]]
-name = "csc-lens"
-version = "0.3.0"
+name = "ulsc-core"
+version = "1.0.0"
+
+[[package]]
+name = "ulsc-infer"
+version = "1.0.0"
 dependencies = [
- "csc-codegen-native",
- "csc-core",
- "csc-infer",
+ "ulsc-core",
 ]
 
 [[package]]
-name = "csc-pi0"
-version = "0.3.0"
+name = "ulsc-lens"
+version = "1.0.0"
 dependencies = [
- "csc-core",
+ "ulsc-codegen-native",
+ "ulsc-core",
+ "ulsc-infer",
 ]
 
 [[package]]
-name = "csc-verify"
-version = "0.3.0"
+name = "ulsc-verify"
+version = "1.0.0"
 dependencies = [
- "csc-core",
+ "ulsc-core",
 ]

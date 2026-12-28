@@ -1,18 +1,18 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/csc-core",
-    "crates/csc-infer",
-    "crates/csc-verify",
-    "crates/csc-pi0",
-    "crates/csc-lens",
-    "crates/csc-codegen-c23",
-    "crates/csc-codegen-native",
-    "crates/csc-cli",
+    "crates/ulsc-core",
+    "crates/ulsc-condense",
+    "crates/ulsc-infer",
+    "crates/ulsc-verify",
+    "crates/ulsc-lens",
+    "crates/ulsc-codegen-c23",
+    "crates/ulsc-codegen-native",
+    "crates/ulsc-cli",
 ]
 
 [workspace.package]
-version = "0.3.0"
+version = "1.0.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 
