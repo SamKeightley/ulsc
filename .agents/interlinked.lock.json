@@ -8,11 +8,16 @@
     "formal-methods"
   ],
   "engine": "native",
-  "interlinkedVersion": "21.1.0",
+  "interlinkedCommit": "e4e6417cbe4b355fad292ac32ddbd1a99a2d7069",
+  "interlinkedVersion": "21.2.0",
   "managedFiles": {
     ".agents/INDEX.md": {
       "sha256": "3ac79e6d43a1e50411e51e4ddcf5d1e3c6f347a2a757584e17b8c41b0c5b6db2",
       "source": "templates/core/.agents/INDEX.md"
+    },
+    ".agents/fitness.json": {
+      "sha256": "37f41ceab3a1f12a05aca61c8f6eaaf9313438d8309b84d68b1f785f8d9bcfe5",
+      "source": "templates/core/.agents/fitness.json"
     },
     ".agents/hooks.json": {
       "sha256": "014e199de9c71cb7c2711d701f8801ee4fca08d88755d38334db73a23c95a049",
