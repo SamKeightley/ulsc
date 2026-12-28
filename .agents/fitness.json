@@ -1,0 +1,142 @@
+{
+  "_examples": {
+    "bannedPatterns": [
+      {
+        "excludeGlobs": [
+          "**/tests/**",
+          "**/*_test.rs"
+        ],
+        "glob": "src/**/*.rs",
+        "name": "no-unwrap-in-prod-rust",
+        "pattern": "\\.unwrap\\("
+      }
+    ],
+    "importRules": [
+      {
+        "forbidImportPattern": "from\\s+.*(ui|db)|use\\s+crate::(ui|db)",
+        "fromGlob": "src/core/**",
+        "name": "core-no-ui-or-db-imports"
+      }
+    ],
+    "maxFileLines": [
+      {
+        "glob": "src/**/*.py",
+        "maxLines": 800,
+        "name": "cap-python-module-size"
+      }
+    ]
+  },
+  "bannedPatterns": [
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/fixtures/**",
+        "**/testdata/**",
+        "**/generated/**",
+        "**/rustdoc/**"
+      ],
+      "glob": "**/*",
+      "name": "no-committed-private-key",
+      "pattern": "-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"
+    },
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/fixtures/**",
+        "**/testdata/**",
+        "**/generated/**",
+        "**/rustdoc/**"
+      ],
+      "glob": "**/*",
+      "name": "no-aws-akia-literal",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b"
+    },
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/*_test.rs"
+      ],
+      "glob": "{src,crates}/**/*.rs",
+      "name": "no-unwrap-in-prod-rust",
+      "pattern": "\\.unwrap\\("
+    },
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/third_party/**",
+        "**/vendor/**"
+      ],
+      "glob": "src/**/*.{c,cc,cpp,cxx,h,hpp}",
+      "name": "c-cpp-no-gets",
+      "pattern": "\\bgets\\s*\\("
+    },
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/*.test.*",
+        "**/*.spec.*"
+      ],
+      "glob": "src/**/*.{ts,js,py,java,cs}",
+      "name": "crypto-no-math-random",
+      "pattern": "\\bMath\\.random\\s*\\("
+    },
+    {
+      "name": "no-unsafe-in-ulsc-crates",
+      "glob": "crates/**/*.rs",
+      "pattern": "^\\s*(?:pub\\s+)?unsafe\\s+(?:fn|impl|trait|\\{)"
+    },
+    {
+      "name": "no-nondeterministic-hash-collections",
+      "glob": "crates/**/*.rs",
+      "pattern": "\\bHash(?:Map|Set)\\b"
+    }
+  ],
+  "importRules": [
+    {
+      "name": "ulsc-core-leaf-no-upward-crate-imports",
+      "fromGlob": "crates/ulsc-core/src/**",
+      "forbidImportPattern": "\\bulsc_(?:condense|infer|verify|lens|codegen_c23|codegen_native|cli)\\b"
+    },
+    {
+      "name": "ulsc-condense-leaf-no-upward-crate-imports",
+      "fromGlob": "crates/ulsc-condense/src/**",
+      "forbidImportPattern": "\\bulsc_(?:core|infer|verify|lens|codegen_c23|codegen_native|cli)\\b"
+    },
+    {
+      "name": "ulsc-infer-no-codegen-or-lens-imports",
+      "fromGlob": "crates/ulsc-infer/src/**",
+      "forbidImportPattern": "\\bulsc_(?:verify|lens|codegen_c23|codegen_native|cli)\\b"
+    },
+    {
+      "name": "ulsc-verify-no-codegen-or-lens-imports",
+      "fromGlob": "crates/ulsc-verify/src/**",
+      "forbidImportPattern": "\\bulsc_(?:infer|lens|codegen_c23|codegen_native|cli)\\b"
+    }
+  ],
+  "maxAgentLines": 100,
+  "maxFileLines": [
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/*_test.rs",
+        "**/generated/**"
+      ],
+      "glob": "{src,crates}/**/*.rs",
+      "maxLines": 1500,
+      "name": "rust-module-line-cap"
+    },
+    {
+      "excludeGlobs": [
+        "**/tests/**",
+        "**/generated/**",
+        "**/*.lock",
+        "**/*.json",
+        "**/*.snap"
+      ],
+      "glob": "src/**/*",
+      "maxLines": 2000,
+      "name": "source-god-file-ceiling"
+    }
+  ],
+  "schemaVersion": "1.0.0"
+}

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: Rust Workspace, Silicon Verifiers & C23/ELF64 Parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain (rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy (zero warnings across workspace & tests)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Cargo workspace unit & doc tests
+        run: cargo test --workspace
+
+      - name: Smoke-run ULSC CLI driver
+        run: cargo run -p ulsc-cli
+
+      - name: Run ULSC Stratum-0 .ulsc grammar & recursive monoid verifier
+        run: python scripts/ulsc_verifier_suite.py
+
+      - name: Run Milestone 0–3 executable verification & C23/ELF64 parity suites
+        run: |
+          python prototypes/m0_transcompiler.py
+          python prototypes/m1_capability_inference.py
+          python prototypes/m2_dual_decisions_suite.py
+          python prototypes/m3_native_pi0_suite.py

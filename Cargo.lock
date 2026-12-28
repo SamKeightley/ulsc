@@ -20,7 +20,6 @@ name = "ulsc-codegen-c23"
 version = "1.0.0"
 dependencies = [
  "ulsc-core",
- "ulsc-verify",
 ]
 
 [[package]]
@@ -28,15 +27,11 @@ name = "ulsc-codegen-native"
 version = "1.0.0"
 dependencies = [
  "ulsc-condense",
- "ulsc-core",
 ]
 
 [[package]]
 name = "ulsc-condense"
 version = "1.0.0"
-dependencies = [
- "ulsc-core",
-]
 
 [[package]]
 name = "ulsc-core"

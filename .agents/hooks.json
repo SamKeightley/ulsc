@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "command": "interlinked hook --runtime antigravity --event post-tool"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "interlinked hook --runtime antigravity --event pre-tool"
+      }
+    ],
+    "SessionStart": [
+      {
+        "command": "interlinked hook --runtime antigravity --event session-start"
+      }
+    ],
+    "Stop": [
+      {
+        "command": "interlinked hook --runtime antigravity --event stop"
+      }
+    ]
+  },
+  "version": 1
+}
