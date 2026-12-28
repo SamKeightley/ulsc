@@ -1,0 +1,43 @@
+# Enforce consistent LF line endings across Windows, Linux, and macOS
+* text=auto eol=lf
+
+*.rs text eol=lf
+*.toml text eol=lf
+*.ulsc text eol=lf
+*.bck text eol=lf
+*.dek text eol=lf
+*.pyk text eol=lf
+*.rsk text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+LICENSE text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.bcast binary
+*.elf binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.o binary
+*.obj binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.wasm binary
+*.pdf binary
+*.ttf binary
+*.woff2 binary
