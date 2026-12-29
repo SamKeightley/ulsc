@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **Repository Archived — Folded into [`SamKeightley/dekker`](https://github.com/SamKeightley/dekker)**
+> ULSC now lives at [`SamKeightley/dekker/tree/main/ulsc`](https://github.com/SamKeightley/dekker/tree/main/ulsc) (with its research library under [`library/`](https://github.com/SamKeightley/dekker/tree/main/library)). All ongoing development continues in `SamKeightley/dekker`.
+
 # ULSC — Unified Logic Separation Core
 
 > **Unified multi-skin semantic core, recursive silicon proof condenser (`ULSC = Condense(ULSC &* ULSC)`), and zero-dependency `#![forbid(unsafe_code)]` Rust compiler workspace.**
